@@ -1,0 +1,11 @@
+services:
+  db:
+    image: mongo:5
+    restart: always
+    user: "1000:1000"
+    ports:
+      - 27017:27017
+    environment:
+      MONGODB_DATABASE: nest-pokemon
+    volumes:
+      - ./mongo:/data/db
