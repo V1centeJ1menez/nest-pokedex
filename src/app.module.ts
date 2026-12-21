@@ -26,6 +26,7 @@ import { SeedModule } from './seed/seed.module';
       inject: [appConfig.KEY],
       useFactory: (config: ConfigType<typeof appConfig>) => ({
         uri: config.mongodb,
+        dbName:'pokemondb'
       }),
     }),
 
