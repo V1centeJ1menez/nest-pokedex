@@ -1,31 +1,29 @@
-import { Module } from '@nestjs/common';
-import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
-import { PokemonModule } from './pokemon/pokemon.module';
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigType } from '@nestjs/config';
+import { ServeStaticModule } from '@nestjs/serve-static';
 import { MongooseModule } from '@nestjs/mongoose';
-import { CommonModule } from './common/common.module';
-import { SeedModule } from './seed/seed.module';
-
+import { appConfig } from './config/app.config';
+import { validateEnv } from './config/env.validation';
 
 @Module({
-
-  imports:[
-    ServeStaticModule.forRoot({
-      rootPath: join(__dirname,'..','public'),
-
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig],
+      validate: validateEnv,
     }),
 
-    MongooseModule.forRoot('mongodb://localhost:27017/nest-pokemon'),
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'public'),
+    }),
 
-
-    PokemonModule,
-
-
-    CommonModule,
-
-
-    SeedModule
-  ]
-
+    MongooseModule.forRootAsync({
+      inject: [appConfig.KEY],
+      useFactory: (config: ConfigType<typeof appConfig>) => ({
+        uri: config.mongodb,
+      }),
+    }),
+  ],
 })
 export class AppModule {}
