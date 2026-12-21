@@ -1,7 +1,12 @@
 import { registerAs } from '@nestjs/config';
+import { envSchema } from './env.validation';
 
-export const appConfig = registerAs('app', () => ({
-  port: Number(process.env.PORT) || 3000,
-  mongodb: process.env.MONGODB!,
-  defaultLimit: Number(process.env.DEFAULT_LIMIT) || 7,
-}));
+export const appConfig = registerAs('app', () => {
+  const env = envSchema.parse(process.env);
+
+  return {
+    port: env.PORT,
+    mongodb: env.MONGODB,
+    defaultLimit: env.DEFAULT_LIMIT,
+  };
+});

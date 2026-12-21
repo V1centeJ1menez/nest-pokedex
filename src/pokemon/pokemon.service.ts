@@ -1,11 +1,12 @@
-import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreatePokemonDto } from './dto/create-pokemon.dto';
 import { UpdatePokemonDto } from './dto/update-pokemon.dto';
 import { Pokemon } from './entities/pokemon.entity';
 import { isValidObjectId, Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { PaginationDto } from '../common/dto/pagination.dto';
-import { ConfigService } from '@nestjs/config';
+import type { ConfigType } from '@nestjs/config';
+import { appConfig } from '../config/app.config';
 
 @Injectable()
 export class PokemonService {
@@ -17,12 +18,12 @@ export class PokemonService {
     @InjectModel( Pokemon.name)
     private readonly pokemonModel: Model<Pokemon>,
 
-    private readonly configService: ConfigService,
+    @Inject(appConfig.KEY)
+    private readonly config: ConfigType<typeof appConfig>,
 
 
   ){
-      this.defaultLimit = configService.get<number>('defaultLimit')!
-
+    this.defaultLimit = this.config.defaultLimit;
   }
 
   async create(createPokemonDto: CreatePokemonDto) {
@@ -43,7 +44,7 @@ export class PokemonService {
   findAll(paginationDto:PaginationDto) {
 
 
-    const {limit = 5, offset=0} = paginationDto
+    const {limit = this.defaultLimit, offset=0} = paginationDto
 
 
     return this.pokemonModel.find()

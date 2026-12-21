@@ -9,7 +9,6 @@ import { ConfigModule } from '@nestjs/config';
   controllers: [PokemonController],
   providers: [PokemonService],
   imports: [
-    ConfigModule,
     MongooseModule.forFeature([
       {
         name: Pokemon.name,

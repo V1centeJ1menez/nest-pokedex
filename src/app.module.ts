@@ -3,8 +3,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigType } from '@nestjs/config';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { MongooseModule } from '@nestjs/mongoose';
+
 import { appConfig } from './config/app.config';
 import { validateEnv } from './config/env.validation';
+import { PokemonModule } from './pokemon/pokemon.module';
+import { CommonModule } from './common/common.module';
+import { SeedModule } from './seed/seed.module';
 
 @Module({
   imports: [
@@ -24,6 +28,10 @@ import { validateEnv } from './config/env.validation';
         uri: config.mongodb,
       }),
     }),
+
+    PokemonModule,
+    CommonModule,
+    SeedModule,
   ],
 })
 export class AppModule {}
